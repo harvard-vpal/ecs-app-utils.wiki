@@ -9,3 +9,5 @@ Example: Upgrading from `2.1.0` to `2.1.1`
 3. Verify live application functionality on dev environment
 4. If fixes required, commit fixes and go back to step 1, incrementing the release candidate version when tagging (e.g. `2.2.1-rc2`)
 5. After application functionality is verified, merge into master (if applicable) and tag as `2.1.1`, then build/push/deploy to prod environment.
+
+This process avoids the situation of having two images with the same tag but different application versions, so that ECS will detect the version change and replace outdated task instances running a prior image version. However, if a change must be made to the application while keeping the same image, redeployment of ECS services can be forced with the ecs-utils `redeploy` command.
