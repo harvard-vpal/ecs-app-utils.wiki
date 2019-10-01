@@ -16,7 +16,7 @@ Further instructions on how to fill out the information is in the documentation.
 ## Accessing SSM Parameters
 
 #### AWS CLI
-[AWS CLI Documentation](https://docs.aws.amazon.com/cli/latest/reference/ssm/get-parameters.html) 
+[AWS CLI Documentation](https://docs.aws.amazon.com/cli/latest/reference/ssm/get-parameters.html) for accessing SSM parameters
 
 Example:  
 ```bash
