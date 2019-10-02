@@ -4,14 +4,27 @@ AWS SSM Param Store is useful as a secrets store, especially since [ECS provides
 
 You can store sensitive configuration variables as AWS SSM Param Store parameters. Additional permissions, such as allowing access to SSM parameters, may be necessary depending on the application
 
-DOCUMENTATION: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
+**DOCUMENTATION:** https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html
 
 ## Creating SSM Parameters
 
 Add SSM Parameter under "Systems Manager" -> "Parameters":   
 https://console.aws.amazon.com/systems-manager/parameters?region=us-east-1
 
-Further instructions on how to fill out the information is in the documentation.
+Further instructions on how to fill out the information is in the [documentation](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html).
+
+### Standard naming convention
+When creating the SSM parameter, it's best if the entire team adheres to the same naming conventions/standards.
+
+Please name your parameters as follows: `/<project>/<environment>/<descriptive_name_for_the_parameter>`.
+
+Good examples:    
+- `/link/prod/crawl_db_connection_string`  
+- `/link/prod/LINK_APP_DB_CONN`  
+- `/airflow/dev/AIRFLOW__CORE__FERNET_KEY`  
+
+Bad examples:   
+- `/link/prod/DB_CONNECTION` <- which database?  
 
 ## Accessing SSM Parameters
 
@@ -60,7 +73,7 @@ This will allow us to access the SSM paramaters via `ssm:///PARAMETER` in the do
 A `docker-compose.yml` example:
 ```
 environment:
-    - SECRET_KEY=ssm:///link/dev/SECRET_KEY
+    - LINK_APP_DB_CONN=ssm:///link/prod/LINK_APP_DB_CONN
 ```
 
 And we can similarly access the parameters in a .env file
