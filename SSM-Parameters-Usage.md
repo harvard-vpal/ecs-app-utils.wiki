@@ -11,7 +11,7 @@ You can store sensitive configuration variables as AWS SSM Param Store parameter
 Add SSM Parameter under "Systems Manager" -> "Parameters":   
 https://console.aws.amazon.com/systems-manager/parameters?region=us-east-1
 
-Further instructions on how to fill out the information is in the [documentation](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html).
+Further instructions on how to fill out the information is in the [documentation](https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html). Parameters that need to be secret should be of type `SecureString`, while non-sensitive parameters can be `String`.
 
 ### Standard naming convention
 When creating the SSM parameter, it's best if the entire team adheres to the same naming conventions/standards.
@@ -26,17 +26,35 @@ Good examples:
 Bad examples:   
 - `/link/prod/DB_CONNECTION` <- which database?  
 
+Parameters can be further organized into a hierarchy, e.g.:
+- `/link/prod/web_api/REDIS_URL`
+- `/link/prod/front_end/REDIS_URL`
+
+### AWS CLI
+
+```bash
+aws ssm put-parameter \
+  --type "SecureString" \
+  --name "/name/of/parameter" \
+  --value "secret" \
+  --key-id "alias/aws/ssm" \
+  --region us-east-1 \
+  --overwrite
+```
+
+If the `value` is a URL, the AWS CLI will attempt to fetch the URL and use its contents as the value. To disable this behavior, add `cli_follow_urlparam = false` to your `~/.aws/config` file.
+
 ## Accessing SSM Parameters
 
-#### AWS CLI
+### AWS CLI
 [AWS CLI Documentation](https://docs.aws.amazon.com/cli/latest/reference/ssm/get-parameters.html) for accessing SSM parameters
 
 Example:  
 ```bash
-aws ssm get-parameters [--profile vpal --region us-east-1] --name /link/prod/crawl_db_connection_string
+aws ssm get-parameters [--region us-east-1] --name /link/prod/crawl_db_connection_string
 ```
 
-#### Python
+### Python
 Python example:
 ```
 import boto3
@@ -48,7 +66,7 @@ ssm = ssm_session.client('ssm', region_name='us-east-1')
 v = ssm.get_parameter(Name='/link/prod/crawl_db_connection_string')['Parameter']['Value']
 ```
 
-#### Documentation for other languages:
+### Documentation for other languages:
 - [Javascript](https://docs.aws.amazon.com/AWSJavaScriptSDK/latest/AWS/SSM.html): getParameter operation
 - [R](https://cran.r-project.org/web/packages/paws/paws.pdf): Seems to have information on Page 188 - search for "Amazon Simple Systems Manager (SSM)"
 
